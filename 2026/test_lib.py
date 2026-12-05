@@ -1,6 +1,8 @@
 import os
 import subprocess
 import sys
+from collections import deque
+from tempfile import TemporaryFile
 
 
 def expect(program, input: str, want_a, want_b):
@@ -17,21 +19,25 @@ def expect(program, input: str, want_a, want_b):
         print("<truncated>")
 
     print("program output:", flush=True)
-    try:
-        result = subprocess.run(
-            [sys.executable, program],
-            input=input,
+    answers = deque(maxlen=2)
+    with TemporaryFile(mode="w+t") as program_input:
+        program_input.write(input)
+        program_input.seek(0)
+        with subprocess.Popen(
+            [sys.executable, "-u", program],
+            stdin=program_input,
             stdout=subprocess.PIPE,
             text=True,
-            check=True,
             env={**os.environ, "PYTHON_COLORS": "1"},
-        )
-    except subprocess.CalledProcessError as error:
-        raise SystemExit(error.returncode) from None
+        ) as process:
+            for line in process.stdout:
+                print(line, end="", flush=True)
+                answers.append(line.rstrip("\n"))
+    if process.returncode:
+        raise SystemExit(process.returncode)
 
     print("results:")
-    results = result.stdout.splitlines()
-    *_, a, b = results
+    a, b = answers
     for part, got, want in (("a", a, want_a), ("b", b, want_b)):
         message = f"part {part}: {got}"
         got = int(got)
