@@ -1,12 +1,12 @@
+from functools import partial
 from pathlib import Path
 
-from day_03 import part_a, part_b
-from lib import expect
+from test_lib import expect
 
-input = Path("03_input.txt").read_text()
+expect = partial(expect, "day_03.py")
+
 
 expect(
-    part_a,
     """\
 .##..
 .##.#
@@ -15,11 +15,10 @@ expect(
 ..##.
 """,
     2,
+    None,
 )
-expect(part_a, input, 331, "*")
 
 expect(
-    part_b,
     """\
 ....#..
 .......
@@ -29,10 +28,10 @@ expect(
 .......
 ..#....
 """,
+    None,
     1,
 )
 expect(
-    part_b,
     """\
 #..#..#
 .......
@@ -42,6 +41,9 @@ expect(
 .......
 #..#..#
 """,
+    None,
     6,
 )
-expect(part_b, input, 1369, "**")
+expect(Path(__file__).with_name("03_input.txt").read_text(), 331, 1369)
+
+print("done")
