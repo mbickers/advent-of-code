@@ -1,13 +1,12 @@
 import os
 import subprocess
 import sys
-from pathlib import Path
 
 
 def expect(program, input: str, want_a, want_b):
     try:
         result = subprocess.run(
-            [sys.executable, Path(__file__).with_name(program)],
+            [sys.executable, program],
             input=input,
             capture_output=True,
             text=True,
