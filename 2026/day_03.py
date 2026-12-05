@@ -1,4 +1,4 @@
-from lib import Vector, expect
+from lib import Vector
 
 
 def parse(input):
@@ -27,20 +27,6 @@ def part_a(input):
     return squares
 
 
-expect(
-    part_a,
-    2,
-    input="""\
-.##..
-.##.#
-.....
-#.##.
-..##.
-""",
-)
-expect(part_a, 331)
-
-
 def part_b(input):
     trees, h, w = parse(input)
     squares = 0
@@ -53,36 +39,3 @@ def part_b(input):
             if t3 in trees_dict and trees_dict[t3] > idx and t4 in trees_dict:
                 squares += 1
     return squares
-
-
-expect(
-    part_b,
-    1,
-    input="""\
-....#..
-.......
-#......
-.......
-......#
-.......
-..#....
-""",
-)
-expect(
-    part_b,
-    6,
-    input="""\
-#..#..#
-.......
-.......
-#..#..#
-.......
-.......
-#..#..#
-""",
-)
-# 4144 too high
-expect(
-    part_b,
-    1369,
-)

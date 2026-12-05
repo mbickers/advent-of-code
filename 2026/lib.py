@@ -1,7 +1,3 @@
-import sys
-from pathlib import Path
-
-
 class Vector:
     def __init__(self, coords):
         self.coords = tuple(coords)
@@ -40,23 +36,12 @@ class Vector:
         return type(self)((-self[1], self[0]))
 
 
-on_star = 1
-
-
-def expect(f, want, input=None):
-    real_input = False
-    if input is None:
-        input = Path(
-            sys.argv[0].replace("day_", "").replace(".py", "_input.txt")
-        ).read_text()
-        real_input = True
+def expect(f, input, want, label=None):
     result = f(input)
     if result == want:
         message = "pass"
-        if real_input:
-            global on_star
-            message += " " + "*" * on_star
-            on_star += 1
+        if label is not None:
+            message += f" {label}"
         print(message)
     else:
         print(f"fail. got {result}, wanted {want}")
