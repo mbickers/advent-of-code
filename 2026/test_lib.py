@@ -4,19 +4,6 @@ import sys
 
 
 def expect(program, input: str, want_a, want_b):
-    try:
-        result = subprocess.run(
-            [sys.executable, program],
-            input=input,
-            capture_output=True,
-            text=True,
-            check=True,
-            env={**os.environ, "PYTHON_COLORS": "1"},
-        )
-    except subprocess.CalledProcessError as error:
-        sys.stderr.write(error.stderr)
-        raise SystemExit(error.returncode) from None
-
     print("input preview:")
     input_lines = input.splitlines()
     preview_lines = 10
@@ -29,12 +16,24 @@ def expect(program, input: str, want_a, want_b):
     if len(input_lines) > preview_lines:
         print("<truncated>")
 
-    print("program output:")
+    print("program output:", flush=True)
+    try:
+        result = subprocess.run(
+            [sys.executable, program],
+            input=input,
+            stdout=subprocess.PIPE,
+            text=True,
+            check=True,
+            env={**os.environ, "PYTHON_COLORS": "1"},
+        )
+    except subprocess.CalledProcessError as error:
+        raise SystemExit(error.returncode) from None
+
     print("results:")
     results = result.stdout.splitlines()
     *_, a, b = results
     for part, got, want in (("a", a, want_a), ("b", b, want_b)):
-        message = f"  part {part}: {got}"
+        message = f"part {part}: {got}"
         got = int(got)
         if want != None:
             if got == want:
@@ -42,5 +41,5 @@ def expect(program, input: str, want_a, want_b):
             else:
                 message += f", wanted {want} (fail)"
                 raise ValueError(message)
-        print(message)
+        print("  ", message)
     print()
