@@ -14,7 +14,7 @@ def num_instructions(barcode):
                     break
         else:
             return trial_length
-    raise ValueError
+    assert False
 
 
 print(sum(num_instructions(line.strip()) for line in lines))

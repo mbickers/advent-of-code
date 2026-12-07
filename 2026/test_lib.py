@@ -40,9 +40,8 @@ def expect(program, input: str, want_a, want_b):
     a, b = answers
     for part, got, want in (("a", a, want_a), ("b", b, want_b)):
         message = f"part {part}: {got}"
-        got = int(got)
         if want != None:
-            if got == want:
+            if got == str(want):
                 message += " (pass)"
             else:
                 message += f", wanted {want} (fail)"
