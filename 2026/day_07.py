@@ -1,5 +1,6 @@
 import re
 import sys
+from itertools import permutations
 
 lines = sys.stdin.readlines()
 midpoints = []
@@ -18,7 +19,6 @@ for line in lines:
     if match := re.match(r"(\w+) is between (\w+) and (\w+)", line):
         mid, e0, e1 = match.groups()
         midpoints.append((mid, e0, e1))
-        midpoints.append((mid, e1, e0))
     elif match := re.match(r"(\w+) is at ([\+\-\d]+),([\+\-\d]+)", line):
         p, x, y = match.groups()
         pos[p] = (int(x), int(y))
@@ -27,15 +27,12 @@ for line in lines:
         x, y = int(x), int(y)
         add_offset(s, e, (x, y))
 
-for m1, s1, e1 in midpoints:
-    for m2, s2, e2 in midpoints:
-        get_offset = lambda a, b: offsets.get((a, b)) if a != b else (0, 0)
-        if (o := get_offset(s1, s2)) is not None and o == get_offset(e1, e2):
-            add_offset(m1, m2, o)
-        if (o := get_offset(e1, e2)) is not None and o == get_offset(m1, m2):
-            add_offset(s1, s2, o)
-        if (o := get_offset(s1, s2)) is not None and o == get_offset(m1, m2):
-            add_offset(e1, e2, o)
+for line1 in midpoints:
+    for line2 in midpoints + [(mid, e1, e0) for mid, e0, e1 in midpoints]:
+        for a, b, c in permutations(zip(line1, line2)):
+            get_offset = lambda p: offsets.get(p) if p[0] != p[1] else (0, 0)
+            if (o := get_offset(a)) is not None and o == get_offset(b):
+                add_offset(*c, o)
 
 already_known = None
 while already_known != len(pos):
